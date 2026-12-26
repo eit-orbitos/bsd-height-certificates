@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite the authors and the versioned Zenodo record when using this work."
+title: "Height certificates and saturation at two for rational points on elliptic curves"
+version: "R06.2"
+date-released: 2026-12-26
+authors:
+  - family-names: "Mladenovski"
+    given-names: "Toni"
+    affiliation: "EIT Networks LLC, USA"
+    orcid: "https://orcid.org/0009-0009-8343-662X"
+  - family-names: "Mladenski"
+    given-names: "Mihail"
+    affiliation: "EIT Networks LLC, USA"
+doi: "10.5281/zenodo.25659320"
+repository-code: "https://github.com/eit-orbitos/bsd-height-certificates"
+license-url: "https://github.com/eit-orbitos/bsd-height-certificates/blob/main/LICENSE.md"
