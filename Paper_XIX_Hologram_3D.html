@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Paper XIX · 77709a1 · Interactive Mordell–Weil lattice</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#edf4ff;--dim:#a2b5d2;--mint:#6ff3f2;--violet:#bea9ff;--hair:#90bfff36;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+html{background:#030817;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 33% 41%,#0b2442 0%,#061326 29%,#040b1c 56%,#040815 90%)}
+main{max-width:1510px;margin:auto;padding:clamp(18px,3.1vw,52px) clamp(19px,5vw,90px) 24px}
+header,footer,.line,.caps,.controls,.hint,.stats{display:flex;align-items:center}header,footer,.line{justify-content:space-between;gap:16px}
+header{padding-bottom:18px;border-bottom:1px solid var(--hair)}.caps,.eyebrow,.label{font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.14em}
+.caps{gap:13px;color:var(--mint)}.caps b{background:repeating-linear-gradient(90deg,#6ff3f2 0 3px,transparent 3px 7px);width:31px;height:19px;transform:skew(-24deg)}.caps span{color:#829ab8}.eyebrow{color:var(--mint)}.indicator{color:var(--dim);font:13px var(--mono)}
+h1,h2,p{margin:0}h1{font:normal clamp(34px,3.45vw,55px)/1.09 Georgia,"Times New Roman",serif;letter-spacing:-.025em;text-wrap:balance;max-width:1050px;margin:24px 0 12px}.authors{font-size:15px;color:#d1def2}.authors span{color:var(--dim);padding-left:12px;margin-left:12px;border-left:1px solid var(--hair)}
+.content{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(310px,1fr);align-items:center;gap:clamp(15px,3.5vw,67px);margin:16px 0 24px}
+.graph{min-width:0;position:relative}.viewport{position:relative;height:clamp(425px,36vw,585px)}canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none;border-radius:16px;outline-offset:-3px}canvas:active{cursor:grabbing}
+.corner{position:absolute;left:0;top:12px;pointer-events:none;color:#a4bbd4;font:12px var(--mono);letter-spacing:.035em}
+.corner b{color:var(--mint);font-weight:500}.hint{justify-content:center;text-align:center;color:var(--dim);font-size:12px;margin:5px auto 10px}
+.controls{justify-content:center;gap:7px;flex-wrap:wrap}
+button{font:500 13px system-ui;color:#d2def3;background:#0c1830;border:1px solid #31445f;border-radius:9px;cursor:pointer;padding:9px 13px;min-height:40px;line-height:1.25;touch-action:manipulation}button:hover{border-color:#739aca}button[aria-pressed=true]{border-color:#53d4db8a;background:#0c3441;color:#92faf9}
+#pause{min-width:98px}#zoomIn,#zoomOut{font:18px var(--mono);width:40px;padding:6px 0}
+a{color:var(--mint);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6ff3f25e;overflow-wrap:anywhere}a:hover{text-decoration-color:var(--mint)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+aside{padding:20px 0}h2{font:normal clamp(30px,2.45vw,40px)/1.15 Georgia,serif;letter-spacing:-.02em;margin:8px 0 13px}
+.formula{font:normal clamp(16px,1.4vw,21px)/1.6 Georgia,serif;color:#d7e6fa}.stats{gap:18px;justify-content:space-between;border-block:1px solid var(--hair);margin:20px 0;padding:15px 0}.stats div{flex:1}.stats strong{display:block;font:normal 30px/1.25 var(--mono);color:var(--mint)}.stats div:nth-child(2) strong{color:#9dcaff}.stats div:last-child strong{color:var(--violet)}
+.stats small{color:var(--dim);font-size:13px}.desc{font-size:14px;color:#bed0e7;line-height:1.56;max-width:51ch}.values{padding:15px 0 3px;font-size:14px}.line{margin-bottom:9px;color:var(--dim)}.line b{font:500 15px var(--mono);color:var(--ink)}
+details{margin-top:9px;border-top:1px solid var(--hair);padding-top:14px}summary{font-weight:500;cursor:pointer;color:#addef6;font-size:14px}details p{font-size:14px;margin-top:10px;color:var(--dim)}
+table{font:13px var(--mono);width:100%;text-align:right;margin:12px 0;border-collapse:collapse}td,th{padding:6px 1px}th{font-weight:normal;color:#7fc8e3}
+footer{align-items:flex-start;font-size:12px;color:var(--dim);border-top:1px solid var(--hair);padding:18px 0;flex-wrap:wrap}footer a{font:12px var(--mono)}footer nav{display:flex;flex-direction:column;gap:9px}
+@media(max-width:850px){.content{display:flex;flex-direction:column;align-items:stretch;gap:10px}.viewport{height:clamp(335px,80vw,490px)}.graph{margin-inline:-10px}.corner{left:10px;top:2px}.authors{font-size:14px}.authors span{display:block;margin:4px 0 0;padding:0;border:0}h1{font-size:clamp(29px,5vw,42px);margin-top:18px}.indicator{font-size:11px}.caps{font-size:10px;gap:8px;letter-spacing:.09em}.caps b{width:23px;height:15px}.desc{max-width:none}header{padding-bottom:12px}.hint{margin:4px 0 9px}.controls{gap:5px}.controls button{font-size:12px;min-height:42px;padding:8px 9px}#pause{min-width:82px}#zoomIn,#zoomOut{width:34px}aside{padding:5px 0 0}footer{gap:14px}}
+@media(max-width:420px){.controls button{padding:7px 7px}.hint{font-size:11px}.indicator{display:none}.caps{font-size:11px}.controls{max-width:360px;margin:auto}.formula{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="caps"><b aria-hidden="true"></b>NOVA Q / EIT <span>·</span> Paper XIX</div><div class="indicator">26 December 2026</div></header>
+<h1>Height certificates and saturation at two for rational points on elliptic curves</h1>
+<p class="authors">Toni Mladenovski &amp; Mihail Mladenski<span>EIT Networks LLC, USA</span></p>
+<div class="content">
+<section class="graph" aria-label="Interactive three-dimensional diagram">
+<div class="viewport"><canvas id="cell" tabindex="0" role="img" aria-label="Rotatable Voronoi cell for the supplied Mordell–Weil points on 77709a1. Use arrow keys to rotate, plus and minus to zoom, Space to pause, Home to reset." aria-describedby="description"></canvas><div class="corner">77709a1 <b>·</b> Rank 3</div></div>
+<div class="hint" id="hint">Drag or use arrow keys to rotate. Use + and − to zoom.</div>
+<div class="controls">
+<button id="pause" type="button" aria-label="Pause rotation">Ⅱ &nbsp;Pause</button>
+<button id="basis" type="button" aria-pressed="false">Basis</button>
+<button id="wire" type="button" aria-pressed="false">Wireframe</button>
+<button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+<button id="zoomIn" type="button" aria-label="Zoom in">+</button>
+<button id="reset" type="button">Reset</button></div>
+</section>
+<aside>
+<div class="eyebrow">Mordell–Weil lattice</div><h2>The Voronoi cell</h2>
+<p class="formula"><i>y</i>² + <i>xy</i> + <i>y</i> = <i>x</i>³ + <i>x</i>² − 20<i>x</i> − 34</p>
+<div class="stats"><div><strong id="nv"></strong><small>Vertices</small></div><div><strong id="ne"></strong><small>Edges</small></div><div><strong id="nf"></strong><small>Faces</small></div></div>
+<p class="desc" id="description">The cell contains every point at least as close to the origin as to any other point of the lattice generated by the three supplied rational points.</p>
+<div class="values">
+<div class="line"><span>Conductor</span><b>77,709</b></div>
+<div class="line"><span>Gram determinant</span><b id="det"></b></div>
+<div class="line"><span>Cell volume · √det <i>G</i></span><b id="vol"></b></div>
+</div>
+<details id="data"><summary>Rational points and Gram matrix</summary>
+<p>P₁ = (−4, 2) &nbsp; P₂ = (−3, 4) &nbsp; P₃ = (−2, 2)</p>
+<table id="gram" aria-label="Gram matrix of the three supplied points"></table>
+<p>The plotted basis uses midpoint values from the height enclosures in Paper XIX. Its Euclidean inner products reproduce the displayed Gram matrix. The geometric values are rounded for display.</p>
+</details>
+</aside>
+</div>
+<footer><div>One rank-three example from the 145-model comparison.<br>The visualization makes no general claim about the BSD conjecture.</div>
+<nav><a target="_blank" rel="noopener" href="https://doi.org/10.5281/zenodo.25659320">https://doi.org/10.5281/zenodo.25659320</a><a target="_blank" rel="noopener" href="https://github.com/eit-orbitos/bsd-height-certificates">https://github.com/eit-orbitos/bsd-height-certificates</a></nav></footer>
+</main>
+<script>
+const D={"vertices":[[0.6053559793181996,0.4171718909723183,-0.32512118262213063],[0.5352744746343467,0.5039538521716451,-0.3187465416889893],[-0.6053559793181995,-0.41717189097231827,-0.31874654168898947],[-0.5352744746343467,-0.5039538521716451,-0.3251211826221306],[-0.6053559793181995,-0.11569632832368652,-0.4875686785163399],[-0.3001659762741103,-0.09247672471691093,-0.7399597784855417],[-0.6053559793181996,0.4171718909723183,-0.3251211826221305],[-0.3001659762741103,0.4403914945790938,-0.5775122825913324],[-0.23008447159025758,-0.48073424856486957,-0.5775122825913324],[-0.23008447159025752,-0.17925868591623761,-0.7463344194186828],[0.6053559793181995,-0.4171718909723182,-0.3187465416889893],[0.6053559793181996,-0.11569632832368626,-0.48756867851634],[-0.5352744746343467,-0.5039538521716451,0.31874654168898936],[-0.6053559793181995,-0.4171718909723182,0.3251211826221306],[0.6053559793181996,-0.4171718909723183,0.3251211826221305],[0.3001659762741103,-0.4403914945790938,0.5775122825913324],[0.6053559793181995,0.4171718909723184,0.31874654168898947],[0.6053559793181995,0.1156963283236865,0.4875686785163399],[0.5352744746343469,0.5039538521716452,0.3251211826221307],[0.30016597627411024,0.09247672471691092,0.7399597784855418],[0.23008447159025758,0.48073424856486957,0.5775122825913324],[0.23008447159025752,0.17925868591623761,0.7463344194186828],[-0.6053559793181995,0.4171718909723182,0.3187465416889893],[-0.6053559793181996,0.11569632832368626,0.48756867851634]],"faces":[[8,3,2,4,5,9],[12,13,2,3],[7,5,4,6],[22,6,4,2,13,23],[10,8,9,11],[15,12,3,8,10,14],[7,1,0,11,9,5],[23,13,12,15,19,21],[22,20,18,1,7,6],[23,21,20,22],[14,10,11,0,16,17],[19,15,14,17],[16,0,1,18],[21,19,17,16,18,20]],"edges":[[0,1],[0,11],[0,16],[1,7],[1,18],[2,3],[2,4],[2,13],[3,8],[3,12],[4,5],[4,6],[5,7],[5,9],[6,7],[6,22],[8,9],[8,10],[9,11],[10,11],[10,14],[12,13],[12,15],[13,23],[14,15],[14,17],[15,19],[16,17],[16,18],[17,19],[18,20],[19,21],[20,21],[20,22],[21,23],[22,23]],"basis":[[1.2107119586363992,0.0,0.0],[-0.07008150468385287,0.9211257431439634,0.0],[-0.3051900030440892,-0.32469516625540756,1.0650809611076724]],"gram":[[1.4658234467851863,-0.08484851579997349,-0.36949718634175793],[-0.08484851579997349,0.8533840519812719,-0.27769690168446565],[-0.36949718634175793,-0.27769690168446565,1.3329653426617212]],"volume":1.187797408834073,"determinant":1.4108626844329395}, $=id=>document.getElementById(id), cv=$('cell'), ctx=cv.getContext('2d');
+const V=D.vertices,F=D.faces,E=D.edges,G=D.gram,B=D.basis;
+for(const [id,v] of [['nv',V.length],['ne',E.length],['nf',F.length],['vol',D.volume.toFixed(10)],['det',D.determinant.toFixed(10)]]) $(id).textContent=v;
+const labels=['P₁','P₂','P₃'];$('gram').innerHTML='<tr><th>G</th>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+G.map((r,i)=>'<tr><th>'+labels[i]+'</th>'+r.map(v=>'<td>'+v.toFixed(5).replace('-','−')+'</td>').join('')+'</tr>').join('');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let yaw=.63, pitch=-.42, zoom=1, play=!reduced.matches, basis=false, wire=false, drag=null, w=0,h=0,dirty=true;
+const rmax= Math.max(...V.map(v=>Math.hypot(...v))), bmax=Math.max(...B.map(v=>Math.hypot(...v)));
+const PI=Math.PI, TAU=2*PI;
+const rot=([x,y,z])=>{let u=x*Math.cos(yaw)+z*Math.sin(yaw),v=z*Math.cos(yaw)-x*Math.sin(yaw);return [u,y*Math.cos(pitch)-v*Math.sin(pitch),y*Math.sin(pitch)+v*Math.cos(pitch)]};
+const mean=p=>p[0].map((_,i)=>p.reduce((s,a)=>s+a[i],0)/p.length);
+function trace(ps,close=true){ctx.beginPath();ps.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));if(close)ctx.closePath()}
+function line(a,b,color,size=1){trace([a,b],false);ctx.strokeStyle=color;ctx.lineWidth=size;ctx.stroke()}
+function dot(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=c;ctx.fill()}
+function ellipse(x,y,r,ratio,c,lw=1,start=0,end=TAU,tilt=0){ctx.beginPath();ctx.ellipse(x,y,r,r*ratio,tilt,start,end);ctx.lineWidth=lw;ctx.strokeStyle=c;ctx.stroke()}
+function glow(x,y,r,color){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'rgba(12,65,132,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}
+const colors=['#62fbf2','#ffcb7b','#cbadff'];
+function draw(){
+ctx.clearRect(0,0,w,h);const cx=w/2,cy=h*.475,R=Math.min(.395*w,.386*h),scale=(R*zoom)/(basis?Math.max(rmax,bmax):rmax),map=v=>[cx+v[0]*scale,cy-v[1]*scale,v[2]*scale];
+const P=V.map(p=>map(rot(p))),origin=map([0,0,0]),ledge=cy+R*1.066;
+glow(cx-R*.32,cy-R*.21,1.55*R,'rgba(29,159,225,.18)');glow(cx+.35*R,cy+.35*R,R*1.4,'rgba(79,50,210,.14)');
+for(let i=1;i<135;i++){const phi=2.399963*i,r=R*(.78+.71*((i*23)%137)/137),x=cx+Math.cos(phi)*r*1.16,y=cy+Math.sin(phi)*r;if(y>14&&y<h-12)dot(x,y,.43+.45*(i%6)/5,i%4?'#92d9ff44':'#adc7ff88')}
+for(let i=1;i<=4;i++)ellipse(cx,ledge,R*(.25+i*.168),.117,'#6eddee33',.7);
+ellipse(cx,ledge,R*.93,.117,'#71f6ed88',1.3,.48,1.79);ellipse(cx,ledge,R*.93,.117,'#a68dfa99',1.3,3.3,4.6);
+for(let i=0;i<36;i++){let a=i*TAU/36,c=Math.cos(a),s=Math.sin(a);line([cx+R*c*.985,ledge+R*s*.114],[cx+R*c*(i%3?1:1.04),ledge+R*s*.119],'#95e5ff60',.65)}
+ellipse(cx,cy,R*1.125,.96,'#93cdef20',1);
+for(let k=0;k<3;k++){let a=.28+2.09*k;ellipse(cx,cy,R*1.125,.96,'#8be4fa88',1,a,a+.22)}
+const faces=F.map(f=>{let ps=f.map(i=>P[i]),[x,y,z]=mean(ps);return {ps,z,x,y}}).sort((a,b)=>a.z-b.z);
+if(!wire)for(const f of faces){
+  let t=Math.max(0,Math.min(1,.44+.37*(f.x-cx)/R+.30*(f.y-cy)/R)),hue=179+87*t,alpha=f.z>0?.36:.105;
+  trace(f.ps);let g=ctx.createLinearGradient(f.x-.38*R,f.y-.52*R,f.x+.42*R,f.y+.48*R);
+  g.addColorStop(0,'hsla('+hue+',96%,69%,'+alpha+')');g.addColorStop(.72,'hsla('+(hue+8)+',92%,48%,'+alpha*.61+')');g.addColorStop(1,'hsla('+(hue+32)+',97%,67%,'+alpha*.94+')');ctx.fillStyle=g;ctx.fill();
+  if(f.z>0){ctx.save();ctx.clip();for(let y=cy-R*zoom;y<cy+R*zoom;y+=4)line([cx-R*zoom,y],[cx+R*zoom,y],'rgba(188,246,255,.073)',.67);ctx.restore()}
+}
+ctx.lineJoin='round';ctx.lineCap='round';
+const connections=E.map(([i,j])=>[P[i],P[j]]).sort((e,f)=>e[0][2]+e[1][2]-f[0][2]-f[1][2]);
+for(let [a,b] of connections){
+ let z=(a[2]+b[2])/(2*R),front=z>-.12,hue=186+Math.max(0,Math.min(1,.45+.22*(a[0]+b[0]-2*cx)/R+.14*(a[1]+b[1]-2*cy)/R))*73;
+ let c='hsla('+hue+',100%,'+(front?79:67)+'%,'+(front?.98:wire?.77:.43)+')';
+ ctx.shadowBlur=front?9:4;ctx.shadowColor=c;line(a,b,c,front?2:1.07);ctx.shadowBlur=0;
+ if(front)line(a,b,'#dcffffc7',.63);
+}
+for(const [x,y,z] of [...P].sort((a,b)=>a[2]-b[2])){let front=z>0;dot(x,y,front?5:3.6,front?'#aff4ff37':'#b6f0ff20');dot(x,y,front?2.35:1.5,front?'#edffff':'#b6f1ffb5')}
+if(basis)B.forEach((v,i)=>{let a=map(rot(v)),theta=Math.atan2(a[1]-cy,a[0]-cx);ctx.shadowColor='#050d1d';ctx.shadowBlur=4;line(origin,a,colors[i],2.45);
+for(let s of [-1,1])line(a,[a[0]-10*Math.cos(theta+s*.47),a[1]-10*Math.sin(theta+s*.47)],colors[i],2.4);
+ctx.fillStyle=colors[i];ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(labels[i],a[0]+Math.cos(theta)*16,a[1]+Math.sin(theta)*16);ctx.shadowBlur=0});
+dot(cx,cy,6,'#c2fbff33');dot(cx,cy,2.8,'#ecffff');
+}
+function fit(){let r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;cv.width=Math.round(w*d);cv.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);dirty=true}
+new ResizeObserver(fit).observe(cv);fit();
+function playing(v){play=v;$('pause').textContent=v?'Ⅱ  Pause':'▶  Rotate';$('pause').setAttribute('aria-label',v?'Pause rotation':'Start rotation');dirty=true}
+function toggles(){for(let [id,on] of [['basis',basis],['wire',wire]])$(id).setAttribute('aria-pressed',String(on));dirty=true}
+function reset(){yaw=.63;pitch=-.42;zoom=1;basis=wire=false;playing(!reduced.matches);toggles()}
+function magnify(f){zoom=Math.max(.56,Math.min(1.75,zoom*f));dirty=true}
+function shift(x,y){playing(false);yaw+=x;pitch+=y;dirty=true}
+playing(play);$('pause').onclick=()=>playing(!play);$('reset').onclick=reset;
+$('basis').onclick=()=>{basis=!basis;toggles()};$('wire').onclick=()=>{wire=!wire;toggles()};
+$('zoomIn').onclick=()=>magnify(1.12);$('zoomOut').onclick=()=>magnify(1/1.12);
+cv.onpointerdown=e=>{if(drag)return;drag=[e.pointerId,e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);playing(false)};
+cv.onpointermove=e=>{if(!drag||drag[0]!==e.pointerId)return;shift((e.clientX-drag[1])*.011,(e.clientY-drag[2])*.011);drag[1]=e.clientX;drag[2]=e.clientY};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(drag&&e.pointerId===drag[0])drag=null};
+cv.onkeydown=e=>{let fn={ArrowLeft:()=>shift(-.13,0),ArrowRight:()=>shift(.13,0),ArrowUp:()=>shift(0,-.13),ArrowDown:()=>shift(0,.13),' ':()=>playing(!play),Home:reset,'+':()=>magnify(1.12),'=':()=>magnify(1.12),'-':()=>magnify(1/1.12)}[e.key];if(fn){fn();e.preventDefault()}};
+let last=performance.now();function frame(t){let dt=Math.min(45,t-last);last=t;if(play&&!document.hidden){yaw+=dt*.00021;dirty=true}if(dirty){draw();dirty=false}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script>
+</body></html>
